@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('posts', function (Blueprint $table) {
             $table->id();
             $table->string('title', 100);
-            $table->string('descripton', 255);
+            $table->string('description', 255);
             $table->longText('content');
             $table->foreignId('author_id')->constrained('users')->onDelete('cascade');
             $table->timestamps();
