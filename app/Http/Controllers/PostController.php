@@ -11,8 +11,18 @@ use Psy\Util\Str;
 
 class PostController extends Controller
 {
-    public function index(): JsonResponse {
-        $posts = Post::with('author')->paginate(15);
+    public function index(Request $request): JsonResponse {
+        $order = $request->query('order', 'newer');
+
+        $query = Post::with('author');
+
+        if ($order === 'oldest') {
+            $query->orderBy('created_at', 'asc');
+        } else {
+            $query->orderBy('created_at', 'desc');
+        }
+
+        $posts = $query->paginate(15);
 
         $data = $posts->through(fn($post) => [
             'id' => $post->id,
