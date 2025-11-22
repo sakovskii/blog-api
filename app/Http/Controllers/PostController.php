@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Notification;
 use App\Models\Post;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
-use Psy\Util\Str;
 
 class PostController extends Controller
 {
@@ -16,6 +16,7 @@ class PostController extends Controller
 
         $query = Post::with('author');
 
+        //sort posts by creation date
         if ($order === 'oldest') {
             $query->orderBy('created_at', 'asc');
         } else {
@@ -36,22 +37,16 @@ class PostController extends Controller
 
     public function show($id) : JsonResponse
     {
+        $post = Post::with('author')->findOrFail($id);
 
-        try {
-            $post = Post::with('author')->findOrFail($id);
-
-            return response()->json([
-                'id' => $post->id,
-                'title' => $post->title,
-                'description' => $post->description,
-                'content' => $post->content,
-                'author_name' => $post->author->name,
-                'author_email' => $post->author->email,
-            ]);
-        } catch (ModelNotFoundException $e) {
-            return response()->json(['error' => 'Post not found'], 404);
-        }
-
+        return response()->json([
+            'id' => $post->id,
+            'title' => $post->title,
+            'description' => $post->description,
+            'content' => $post->content,
+            'author_name' => $post->author->name,
+            'author_email' => $post->author->email,
+        ]);
     }
 
     public function store(Request $request) : JsonResponse
@@ -64,6 +59,16 @@ class PostController extends Controller
         ]);
 
         $post = Post::create($validated);
+
+        //notifications about a created post for all users
+        $users = User::all();
+        foreach ($users as $user) {
+            Notification::create([
+                'user_id' => $user->id,
+                'post_id' => $post->id,
+                'message' => "Пользователь {$post->author->name} публиковал новый пост '$post->title'"
+            ]);
+        }
 
         return response()->json([
             'message' => 'Post created successfully',

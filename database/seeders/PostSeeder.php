@@ -2,8 +2,9 @@
 
 namespace Database\Seeders;
 
+use App\Models\Notification;
 use App\Models\Post;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 
 class PostSeeder extends Seeder
@@ -13,6 +14,18 @@ class PostSeeder extends Seeder
      */
     public function run(): void
     {
-        Post::factory()->count(20)->create();
+        $posts = Post::factory()->count(20)->create();
+
+        //notifications about a created post for all users
+        $users = User::all();
+        foreach ($posts as $post) {
+            foreach ($users as $user) {
+                Notification::create([
+                    'user_id' => $user->id,
+                    'post_id' => $post->id,
+                    'message' => "Пользователь {$post->author->name} публиковал новый пост '$post->title'"
+                ]);
+            }
+        }
     }
 }
