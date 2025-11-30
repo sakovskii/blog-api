@@ -25,7 +25,7 @@ class AdminUserController extends Controller
         User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
-            'password' => hash::make($validated['password'])
+            'password' => Hash::make($validated['password'])
         ]);
 
         return redirect()->route('admin.users.index')->with('success', 'User created successfully');
